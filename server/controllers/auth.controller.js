@@ -24,5 +24,4 @@ export async function register(req,res){
         password:hashedPassword
     })
 
-
 }

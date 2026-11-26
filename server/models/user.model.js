@@ -12,7 +12,7 @@ const userSchema = mongoose.Schema({
         unique:[true,"email must be unique"],
     },
     password:{
-        type:Password,
+        type:String,
         required:[true,"Password is required"]
     }
 

@@ -1,6 +1,6 @@
 import express from "express";
 import morgan from "morgan";
-import authRouter from "./routes/auth.route.js";
+import authRouter from "../routes/auth.route.js";
 
 const app = express();
 

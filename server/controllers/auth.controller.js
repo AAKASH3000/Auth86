@@ -85,3 +85,31 @@ export async function getMe(req,res){
     })
 
 }
+
+export async function refreshToken(req,res){
+    const {refreshToken} = req.cookies;
+    if(!refreshToken){
+        return res.status(401).json({message:"Refresh token not found"});
+    }
+
+    const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
+    const user = await userModel.findById(decoded.id);
+
+    const accessToken = jwt.sign(
+        {
+            id:decoded.id
+        },
+        config.JWT_SECRET,
+        {
+            expiresIn:"15min"
+        }
+    )
+
+    res.status(200).json(
+        {
+            username:user.username,
+            email:user.email,
+        },
+        accessToken
+    )
+}

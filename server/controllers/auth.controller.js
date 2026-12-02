@@ -87,13 +87,13 @@ export async function getMe(req,res){
 }
 
 export async function refreshToken(req,res){
-    const {refreshToken} = req.cookies;
+    const refreshToken = req.cookies.refreshToken;
     if(!refreshToken){
         return res.status(401).json({message:"Refresh token not found"});
     }
 
     const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
-    const user = await userModel.findById(decoded.id);
+    // const user = await userModel.findById(decoded.id);
 
     const accessToken = jwt.sign(
         {
@@ -107,9 +107,8 @@ export async function refreshToken(req,res){
 
     res.status(200).json(
         {
-            username:user.username,
-            email:user.email,
-        },
-        accessToken
+            message:"Access token refreshed successfully",
+            accessToken
+        }
     )
 }

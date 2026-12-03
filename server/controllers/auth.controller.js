@@ -150,3 +150,27 @@ export async function refreshToken(req,res){
         }
     )
 }
+
+export async function logout(req,res){
+    const refreshToken = req.cookies.refreshToken;
+    if(!refreshToken){
+        return res.status(401).json({message:"Refresh token not found"});
+    }
+
+    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+    
+    const session = await sessionModel.findOne({
+        refreshTokenHash,
+        revoked:false
+    })
+
+    if(!session){
+        return res.status(401).json({message:"Session not found"});
+    }
+
+    session.revoked = true;
+    await session.save();
+
+    res.clearCookie("refreshToken");
+    res.status(200).json({message:"Logged out successfully"});
+}

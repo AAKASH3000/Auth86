@@ -2,6 +2,7 @@ import userModel from '../models/user.model.js';
 import crypto from 'crypto';
 import jwt from "jsonwebtoken";
 import config from '../config/config.js';
+import sessionModel from '../models/session.model.js';
 
 export async function register(req,res){
     const {username,email,password} = req.body;
@@ -26,15 +27,8 @@ export async function register(req,res){
         password:hashedPassword
     });
 
-    const accessToken = jwt.sign(
-      {
-        id:user._id, 
-      },
-      config.JWT_SECRET,
-      {
-        expiresIn:"15min"
-      }
-    );
+
+
 
     const refreshToken=jwt.sign(
         {
@@ -45,6 +39,33 @@ export async function register(req,res){
             expiresIn:"7d"
         }
     )
+    console.log(refreshToken);
+
+    const refreshTokenHash =  crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    // Create a new session
+
+    const session = await sessionModel.create({
+        user : user._id,
+        refreshTokenHash,
+        ip:req.ip,
+        userAgent:req.headers['user-agent']
+        
+    })
+
+    const accessToken = jwt.sign(
+      {
+        id:user._id, 
+        sessionId:session._id
+      },
+      config.JWT_SECRET,
+      {
+        expiresIn:"15min"
+      }
+    );
+
+    
+    
 
     res.cookie("refreshToken",refreshToken,{
         httpOnly:true,

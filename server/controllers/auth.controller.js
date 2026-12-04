@@ -116,6 +116,23 @@ export async function refreshToken(req,res){
     const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
     // const user = await userModel.findById(decoded.id);
 
+
+    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    const session = await sessionModel.findOne({
+        refreshTokenHash,
+        revoke:false
+    });
+
+    if(!session){
+        return res.status(401).json({message:"Invalid refresh token"});
+    }
+
+    
+
+
+    // Create a new session
+
     const accessToken = jwt.sign(
         {
             id:decoded.id
@@ -135,6 +152,11 @@ export async function refreshToken(req,res){
             expiresIn:"7d"
         }
     )
+
+    const newRefereshTokenHash = crypto.createHash("sha256").update(newRefreshToken).digest("hex");
+
+    session.refreshTokenHash = newRefereshTokenHash;
+    await session.save();
 
     res.cookie("refreshToken", newRefreshToken,{
         httpOnly:true,
@@ -173,4 +195,14 @@ export async function logout(req,res){
 
     res.clearCookie("refreshToken");
     res.status(200).json({message:"Logged out successfully"});
+}
+
+export async function logoutAll(req,res){
+    const refresToken = req.cookies.refresToken;
+
+    if(!refresToken){
+        res.status(401).json({message:"Refresh token not found"});
+    }
+
+    const refreshTokenHash = crypto.createHash("sha256").update(refresToken).digest("hex");
 }
